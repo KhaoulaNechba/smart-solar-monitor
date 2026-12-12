@@ -1,0 +1,377 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Solar Monitor</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- En-tête du dashboard -->
+
+    <header class="header">
+
+        <div class="logo">
+            <i class="fa-solid fa-sun"></i>
+
+            <div>
+                <h1>Smart Solar Monitor</h1>
+                <p>Surveillance intelligente photovoltaïque</p>
+            </div>
+        </div>
+
+        <div class="connection">
+            <span id="connection-status">
+                Connexion en attente...
+            </span>
+
+            <p id="last-update">
+                Dernière mise à jour : --
+            </p>
+        </div>
+
+    </header>
+
+
+    <main class="container">
+
+        <!-- Présentation -->
+
+        <section class="welcome">
+
+            <div>
+                <h2>Tableau de bord énergétique</h2>
+                <p>Surveillance et analyse des données photovoltaïques</p>
+            </div>
+
+            <button id="refresh-btn">
+                <i class="fa-solid fa-rotate"></i>
+                Actualiser
+            </button>
+
+        </section>
+
+
+        <!-- Les six mesures -->
+
+        <section class="metrics-grid">
+
+            <!-- Température -->
+
+            <article class="metric-card temperature">
+
+                <i class="fa-solid fa-temperature-high"></i>
+                <h3>Température</h3>
+
+                <div class="gauge">
+                    <canvas id="temperatureGauge"></canvas>
+                </div>
+
+                <div class="metric-value">
+                    <span id="temperature">--</span>
+                    <span class="unit">°C</span>
+                </div>
+
+                <p id="temperature-status" class="metric-status">
+                    En attente
+                </p>
+
+            </article>
+
+
+            <!-- Irradiance -->
+
+            <article class="metric-card irradiance">
+
+                <i class="fa-solid fa-sun"></i>
+                <h3>Irradiance</h3>
+
+                <div class="gauge">
+                    <canvas id="irradianceGauge"></canvas>
+                </div>
+
+                <div class="metric-value">
+                    <span id="irradiance">--</span>
+                    <span class="unit">W/m²</span>
+                </div>
+
+                <p id="irradiance-status" class="metric-status">
+                    En attente
+                </p>
+
+            </article>
+
+
+            <!-- Tension -->
+
+            <article class="metric-card voltage">
+
+                <i class="fa-solid fa-bolt"></i>
+                <h3>Tension</h3>
+
+                <div class="gauge">
+                    <canvas id="voltageGauge"></canvas>
+                </div>
+
+                <div class="metric-value">
+                    <span id="voltage">--</span>
+                    <span class="unit">V</span>
+                </div>
+
+                <p id="voltage-status" class="metric-status">
+                    En attente
+                </p>
+
+            </article>
+
+
+            <!-- Courant -->
+
+            <article class="metric-card current">
+
+                <i class="fa-solid fa-wave-square"></i>
+                <h3>Courant</h3>
+
+                <div class="gauge">
+                    <canvas id="currentGauge"></canvas>
+                </div>
+
+                <div class="metric-value">
+                    <span id="current">--</span>
+                    <span class="unit">A</span>
+                </div>
+
+                <p id="current-status" class="metric-status">
+                    En attente
+                </p>
+
+            </article>
+
+
+            <!-- Puissance -->
+
+            <article class="metric-card power">
+
+                <i class="fa-solid fa-gauge-high"></i>
+                <h3>Puissance</h3>
+
+                <div class="gauge">
+                    <canvas id="powerGauge"></canvas>
+                </div>
+
+                <div class="metric-value">
+                    <span id="power">--</span>
+                    <span class="unit">W</span>
+                </div>
+
+                <p id="power-status" class="metric-status">
+                    En attente
+                </p>
+
+            </article>
+
+
+            <!-- Batterie -->
+
+            <article class="metric-card battery">
+
+                <i class="fa-solid fa-battery-three-quarters"></i>
+                <h3>Batterie</h3>
+
+                <div class="gauge">
+                    <canvas id="batteryGauge"></canvas>
+                </div>
+
+                <div class="metric-value">
+                    <span id="battery">--</span>
+                    <span class="unit">%</span>
+                </div>
+
+                <p id="battery-status" class="metric-status">
+                    En attente
+                </p>
+
+            </article>
+
+        </section>
+
+
+        <!-- Informations du système -->
+
+        <section class="system-grid">
+
+            <article class="system-card">
+
+                <i class="fa-solid fa-shield-halved"></i>
+                <h3>État du système</h3>
+
+                <p id="system-status">
+                    En attente des données
+                </p>
+
+            </article>
+
+            <article class="system-card">
+
+                <i class="fa-solid fa-cloud"></i>
+                <h3>Canal ThingSpeak</h3>
+
+                <p>3605647</p>
+
+            </article>
+
+            <article class="system-card">
+
+                <i class="fa-solid fa-repeat"></i>
+                <h3>Compteur d'itérations</h3>
+
+                <p id="iteration">--</p>
+
+            </article>
+
+            <article class="system-card">
+
+                <i class="fa-solid fa-clock"></i>
+                <h3>Actualisation</h3>
+
+                <p>20 secondes</p>
+
+            </article>
+
+        </section>
+
+
+        <!-- Alertes -->
+
+        <section class="alerts-section">
+
+            <h2>
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                Alertes et anomalies
+            </h2>
+
+            <div id="alerts-container" aria-live="polite">
+                <p>En attente des mesures ThingSpeak...</p>
+            </div>
+
+        </section>
+
+
+        <!-- Historique des mesures -->
+
+        <section class="history-section">
+
+            <h2>
+                <i class="fa-solid fa-chart-line"></i>
+                Historique des mesures
+            </h2>
+
+            <p>Évolution des 60 dernières mesures enregistrées</p>
+
+            <div class="charts-grid">
+
+                <article class="chart-card">
+                    <h3>Évolution de la température</h3>
+                    <div class="chart-container">
+                        <canvas id="temperatureChart"></canvas>
+                    </div>
+                </article>
+
+                <article class="chart-card">
+                    <h3>Évolution de l'irradiance</h3>
+                    <div class="chart-container">
+                        <canvas id="irradianceChart"></canvas>
+                    </div>
+                </article>
+
+                <article class="chart-card">
+                    <h3>Évolution de la tension</h3>
+                    <div class="chart-container">
+                        <canvas id="voltageChart"></canvas>
+                    </div>
+                </article>
+
+                <article class="chart-card">
+                    <h3>Évolution du courant</h3>
+                    <div class="chart-container">
+                        <canvas id="currentChart"></canvas>
+                    </div>
+                </article>
+
+                <article class="chart-card">
+                    <h3>Évolution de la puissance</h3>
+                    <div class="chart-container">
+                        <canvas id="powerChart"></canvas>
+                    </div>
+                </article>
+
+                <article class="chart-card">
+                    <h3>Évolution de la batterie</h3>
+                    <div class="chart-container">
+                        <canvas id="batteryChart"></canvas>
+                    </div>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- Liens du projet -->
+
+        <section class="project-links">
+
+            <h2>Plateformes du projet</h2>
+
+            <a href="https://wokwi.com/projects/482240607802174465"
+               target="_blank" rel="noopener noreferrer">
+
+                <i class="fa-solid fa-microchip"></i>
+                Simulation Wokwi
+
+            </a>
+
+            <a href="https://thingspeak.mathworks.com/channels/3605647"
+               target="_blank" rel="noopener noreferrer">
+
+                <i class="fa-solid fa-cloud"></i>
+                Dashboard ThingSpeak
+
+            </a>
+
+        </section>
+
+    </main>
+
+
+    <!-- Pied de page -->
+
+    <footer>
+
+        <h3>Smart Solar Monitor</h3>
+
+        <p>Projet IoT — Énergies renouvelables</p>
+
+        <p>Réalisé par Khaoula Nechba et Khouloud Harrabi</p>
+
+        <p>Encadré par M. Hafedh Nouir</p>
+
+        <p>ESSTHS — Année universitaire 2026-2027</p>
+
+    </footer>
+
+
+    <script src="app.js"></script>
+
+</body>
+</html>
